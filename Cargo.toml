@@ -8,6 +8,7 @@ keywords = ["sha512", "sha384", "hmac", "hkdf", "no-std"]
 repository = "https://github.com/jedisct1/rust-hmac-sha512"
 categories = ["algorithms", "cryptography", "no-std"]
 license = "ISC"
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 [dependencies]
 digest09 = { package = "digest", version = "0.9.0", optional = true }
