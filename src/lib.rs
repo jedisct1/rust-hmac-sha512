@@ -710,8 +710,8 @@ impl HKDF {
     /// Panics if the requested output length is greater than 255 * 64 bytes (16320 bytes).
     pub fn expand(out: &mut [u8], prk: impl AsRef<[u8]>, info: impl AsRef<[u8]>) {
         let info = info.as_ref();
-        let mut counter: u8 = 1;
-        assert!(out.len() < 0xff * 64);
+        let mut counter: u8 = 0;
+        assert!(out.len() <= 0xff * 64);
         let mut i: usize = 0;
         while i < out.len() {
             let mut hmac = HMAC::new(&prk);
@@ -719,10 +719,10 @@ impl HKDF {
                 hmac.update(&out[i - 64..][..64]);
             }
             hmac.update(info);
+            counter += 1;
             hmac.update([counter]);
             let left = core::cmp::min(64, out.len() - i);
             out[i..][..left].copy_from_slice(&hmac.finalize()[..left]);
-            counter += 1;
             i += 64;
         }
     }
@@ -902,8 +902,8 @@ pub mod sha384 {
         /// Panics if the requested output length is greater than 255 * 48 bytes (12240 bytes).
         pub fn expand(out: &mut [u8], prk: impl AsRef<[u8]>, info: impl AsRef<[u8]>) {
             let info = info.as_ref();
-            let mut counter: u8 = 1;
-            assert!(out.len() < 0xff * 48);
+            let mut counter: u8 = 0;
+            assert!(out.len() <= 0xff * 48);
             let mut i: usize = 0;
             while i < out.len() {
                 let mut hmac = HMAC::new(&prk);
@@ -911,10 +911,10 @@ pub mod sha384 {
                     hmac.update(&out[i - 48..][..48]);
                 }
                 hmac.update(info);
+                counter += 1;
                 hmac.update([counter]);
                 let left = core::cmp::min(48, out.len() - i);
                 out[i..][..left].copy_from_slice(&hmac.finalize()[..left]);
-                counter += 1;
                 i += 48;
             }
         }
